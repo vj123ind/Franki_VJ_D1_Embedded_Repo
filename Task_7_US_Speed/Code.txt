@@ -1,0 +1,127 @@
+// C++ code
+//
+// Ultrasonic Speedometer
+
+#define trigPin  3
+#define echoPin  2
+
+#define greenLED  7
+#define yellowLED 8
+#define redLED  9
+
+float distance1;
+float distance2;
+float speed;
+float duration;
+float distance;
+
+float speeds[5] = {0, 0, 0, 0, 0};
+float averageSpeed;
+
+int index = 0;
+int count = 0;
+
+
+float getDistance() {
+
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH, 30000);
+
+  if (duration == 0) {
+    return -1;
+  }
+   float distance = duration * 0.0343 / 2.0;
+
+  return distance;
+}
+
+void setup() {
+  pinMode(trigPin, OUTPUT);
+  pinMode(echoPin, INPUT);
+
+  pinMode(greenLED, OUTPUT);
+  pinMode(yellowLED, OUTPUT);
+  pinMode(redLED, OUTPUT);
+  
+  digitalWrite(redLED, LOW);
+  digitalWrite(yellowLED, LOW);
+  digitalWrite(greenLED, LOW);
+
+
+  Serial.begin(9600);
+}
+
+void loop() {  
+
+  distance2 = getDistance();
+
+  if (distance1 > 0 && distance2 > 0) {
+
+    speed = (distance1 - distance2) / 0.1;
+
+    if (speed < 0) {
+      speed = -speed;
+    }
+
+    speeds[index] = speed;
+
+    index = (index + 1) % 5;
+
+    if (count < 5) {
+      count++;
+    }
+
+    float sum = 0;
+
+    for (int i = 0; i < count; i++) {
+      sum = sum + speeds[i];
+    }
+
+    int avgSpeed = sum / count;
+
+    // Turn off all LEDs
+    digitalWrite(redLED, LOW);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(greenLED, LOW);
+
+    // Speed indication
+    if (avgSpeed < 20) {
+
+      digitalWrite(greenLED, HIGH);
+
+    }
+    else if (avgSpeed <= 30) {
+
+      digitalWrite(yellowLED, HIGH);
+
+    }
+    else {
+
+      digitalWrite(redLED, HIGH);
+
+    }
+
+    Serial.print("Distance: ");
+    Serial.print(distance2);
+    Serial.print(" cm");
+
+    Serial.print(" | Speed: ");
+    Serial.print(avgSpeed);
+    Serial.println(" cm/s");
+  }
+  else {
+    Serial.println("Sensor reading failed");
+  }
+
+  if (distance2 > 0) {
+    distance1 = distance2;
+  }
+delay(100);
+}

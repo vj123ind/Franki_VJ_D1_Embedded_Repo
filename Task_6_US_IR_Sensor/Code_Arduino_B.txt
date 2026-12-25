@@ -1,0 +1,24 @@
+// C++ code
+//
+#define pirPin 2
+bool lastmotion = HIGH;
+
+void setup()
+{
+    // UART
+    Serial.begin(9600);
+    pinMode(pirPin, INPUT);
+}
+
+void loop()
+{
+    bool currentmotion = digitalRead(pirPin);
+  delay(500);
+  if (lastmotion == HIGH && currentmotion == LOW)
+    {
+        Serial.write('A');   // Command to turn LED ON
+        delay(50);           // Simple debounce
+    }
+  lastmotion = currentmotion;
+  delay(200);
+}
